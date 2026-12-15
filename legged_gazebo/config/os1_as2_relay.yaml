@@ -1,0 +1,14 @@
+# airy_points_relay for the Ouster OS1-64 of the As2 (legged_unitree_description urdf/common/ouster_os1.xacro, mount
+# in urdf/as2/const.xacro), loaded by the world launches of legged_unitree_description with robot_type:=as2.
+#  - gap_deg 0: the OS1 has no Airy frame gap.
+#  - self box: the OS1 sits low in the head (optical center 0.078 above base): looking back over the trunk it sees the
+#    hind hips and thighs 0.5-0.9 m away (measured in sim: ~500 points per scan at base x -0.38..-0.18,
+#    |y| < 0.2, z -0.19..0.04). Points inside the robot box below become NaN. The box is in rslidar (the OS1 optical
+#    center, upright, at base (0.283, 0, 0.078)): robot box in base x -0.45..0.40, y -0.25..0.25, z -0.40..0.15,
+#    minus that mount. The floor is never in it (at the box's back end, 0.73 m behind the sensor, a ray of the lowest
+#    ring, -22.5 deg, is still 0.13 m above the floor; it reaches the floor 1.04 m out). Change it with the mount.
+/**:
+  ros__parameters:
+    gap_deg: 0.0
+    self_box_min: [-0.733, -0.25, -0.478]
+    self_box_max: [0.117, 0.25, 0.072]

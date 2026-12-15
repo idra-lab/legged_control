@@ -15,10 +15,17 @@
     <xacro:include filename="$(find legged_unitree_description)/urdf/common/imu.xacro"/>
     <xacro:include filename="$(find legged_unitree_description)/urdf/common/d435i.xacro"/>
     <xacro:include filename="$(find legged_unitree_description)/urdf/common/robosense_airy.xacro"/>
+    <xacro:include filename="$(find legged_unitree_description)/urdf/common/ouster_os1.xacro"/>
     <xacro:include filename="$(find legged_unitree_description)/urdf/common/nuc.xacro"/>
     <xacro:include filename="$(find legged_unitree_description)/urdf/common/slam_box.xacro"/>
 
     <xacro:include filename="$(find legged_unitree_description)/urdf/$(arg robot_type)/const.xacro"/>
+    <!-- Optional properties of a const.xacro (as2): HFE limits of the hind legs, one mesh per leg (Unitree names
+         FL/FR/RL/RR, .STL), trunk mesh file. The defaults keep the other robots as they were. -->
+    <xacro:property name="thigh_position_min_hind" default="${thigh_position_min}"/>
+    <xacro:property name="thigh_position_max_hind" default="${thigh_position_max}"/>
+    <xacro:property name="mesh_per_leg" default="False"/>
+    <xacro:property name="trunk_mesh" default="trunk.dae"/>
 
    <!--    <xacro:property name="mesh_path" value="../meshes"/>-->
    <!-- Meshes are in legged_unitree_description/meshes/{robot_type}/, NOT in a
@@ -30,6 +37,11 @@
     <xacro:property name="camera_mount_z" default="0"/>
     <xacro:property name="lidar_mount_x" default="${trunk_length/2 - 0.04}"/>
     <xacro:property name="lidar_mount_z" default="${trunk_height/2 + 0.01}"/>
+    <!-- Lidar model of lidar:=true: airy (RoboSense Airy, every robot but as2) or os1 (Ouster OS1-64, as2/const.xacro).
+         Both publish on the same frame and topics (rslidar, /rslidar_points, /rslidar_imu_data). For the Airy,
+         lidar_mount_x/z place the center of its base; for the OS1, its optical center. -->
+    <xacro:property name="lidar_model" default="airy"/>
+    <xacro:property name="lidar_mount_pitch" default="${5*pi/180}"/>
     <!-- Payload mounts: where the frame of the payload (center of its bottom face) sits on the trunk. The const.xacro of
          the robot sets them (Aliengo: between the hip modules). Defaults otherwise, on the top face of the trunk box,
          the NUC flush with its front edge, the slam box flush with its back edge, both on the center line -->
@@ -48,7 +60,7 @@
         <visual>
             <origin rpy="0 0 0" xyz="0 0 0"/>
             <geometry>
-                <mesh filename="${mesh_path}/trunk.dae" scale="1 1 1"/>
+                <mesh filename="${mesh_path}/${trunk_mesh}" scale="1 1 1"/>
             </geometry>
         </visual>
         <collision>
@@ -85,7 +97,13 @@
          With slam_box:=true the Airy is the one in the slam box (below), not this one. -->
     <xacro:if value="$(arg lidar)">
         <xacro:unless value="$(arg slam_box)">
-            <xacro:RobosenseAiry name="rslidar" parent="base" xyz="${lidar_mount_x} 0 ${lidar_mount_z}" rpy="0 ${5*pi/180} 0"/>
+            <xacro:if value="${lidar_model == 'airy'}">
+                <xacro:RobosenseAiry name="rslidar" parent="base" xyz="${lidar_mount_x} 0 ${lidar_mount_z}" rpy="0 ${lidar_mount_pitch} 0"/>
+            </xacro:if>
+            <!-- Ouster OS1-64 (as2): the rslidar frame is its optical center, mount in as2/const.xacro -->
+            <xacro:if value="${lidar_model == 'os1'}">
+                <xacro:OusterOS1 name="rslidar" parent="base" xyz="${lidar_mount_x} 0 ${lidar_mount_z}" rpy="0 ${lidar_mount_pitch} 0"/>
+            </xacro:if>
         </xacro:unless>
     </xacro:if>
 
@@ -101,19 +119,19 @@
     </xacro:if>
 
 
-    <xacro:leg prefix="LF" mesh_path="${mesh_path}" mirror="1" mirror_dae="True" front_hind="1" front_hind_dae="True">
+    <xacro:leg prefix="LF" mesh_path="${mesh_path}" mirror="1" mirror_dae="True" front_hind="1" front_hind_dae="True" unitree_name="FL">
         <origin rpy="0 0 0" xyz="${leg_offset_x} ${leg_offset_y} 0"/>
     </xacro:leg>
 
-    <xacro:leg prefix="LH" mesh_path="${mesh_path}" mirror="1" mirror_dae="True" front_hind="-1" front_hind_dae="False">
+    <xacro:leg prefix="LH" mesh_path="${mesh_path}" mirror="1" mirror_dae="True" front_hind="-1" front_hind_dae="False" unitree_name="RL">
         <origin rpy="0 0 0" xyz="${-leg_offset_x} ${leg_offset_y} 0"/>
     </xacro:leg>
 
-    <xacro:leg prefix="RF" mesh_path="${mesh_path}" mirror="-1" mirror_dae="False" front_hind="1" front_hind_dae="True">
+    <xacro:leg prefix="RF" mesh_path="${mesh_path}" mirror="-1" mirror_dae="False" front_hind="1" front_hind_dae="True" unitree_name="FR">
         <origin rpy="0 0 0" xyz="${leg_offset_x} ${-leg_offset_y} 0"/>
     </xacro:leg>
 
-    <xacro:leg prefix="RH" mesh_path="${mesh_path}" mirror="-1" mirror_dae="False" front_hind="-1" front_hind_dae="False">
+    <xacro:leg prefix="RH" mesh_path="${mesh_path}" mirror="-1" mirror_dae="False" front_hind="-1" front_hind_dae="False" unitree_name="RR">
         <origin rpy="0 0 0" xyz="${-leg_offset_x} ${-leg_offset_y} 0"/>
     </xacro:leg>
 

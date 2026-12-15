@@ -51,7 +51,7 @@ bool inGap(float x, float y, const AiryGap& gap) {
 }  // namespace
 
 bool toRslidarCloud(const PointCloud2& in, const Eigen::Isometry3f& transform, const AiryGap& gap,
-                    const std::string& frame_id, PointCloud2& out) {
+                    const std::string& frame_id, PointCloud2& out, const Eigen::AlignedBox3f& self_box) {
   const int x_offset = fieldOffset(in, "x", PointField::FLOAT32);
   const int y_offset = fieldOffset(in, "y", PointField::FLOAT32);
   const int z_offset = fieldOffset(in, "z", PointField::FLOAT32);
@@ -92,6 +92,9 @@ bool toRslidarCloud(const PointCloud2& in, const Eigen::Isometry3f& transform, c
       Eigen::Vector3f q(nan, nan, nan);
       if (p.allFinite() && !inGap(p.x(), p.y(), gap)) {
         q = transform * p;
+        if (self_box.contains(q)) {
+          q.setConstant(nan);
+        }
       }
       writeAt(dst, 0, q.x());
       writeAt(dst, 4, q.y());

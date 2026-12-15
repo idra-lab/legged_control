@@ -195,3 +195,15 @@ TEST(AiryPointsConversion, MissingIntensityAndRingWriteZero) {
   EXPECT_FLOAT_EQ(readAt<float>(out, 0, 12), 0.0f);
   EXPECT_EQ(readAt<uint16_t>(out, 0, 16), 0);
 }
+
+TEST(AiryPointsConversion, SelfBoxPointsBecomeNan) {
+  // box checked in the output frame: the transform moves the first point (0.5, 0, 0) to (-0.5, 0, 0), inside
+  const PointCloud2 in = makeGzCloud({{0.5f, 0, 0, 0}, {2, 0, 0, 0}}, {0, 0}, 1, 2);
+  Eigen::Isometry3f transform = Eigen::Isometry3f::Identity();
+  transform.translation() = Eigen::Vector3f(-1.0f, 0, 0);
+  const Eigen::AlignedBox3f box(Eigen::Vector3f(-0.7f, -0.2f, -0.2f), Eigen::Vector3f(0.0f, 0.2f, 0.2f));
+  PointCloud2 out;
+  ASSERT_TRUE(toRslidarCloud(in, transform, AiryGap{}, "rslidar", out, box));
+  EXPECT_TRUE(std::isnan(readAt<float>(out, 0, 0)));
+  EXPECT_FLOAT_EQ(readAt<float>(out, 1, 0), 1.0f);
+}

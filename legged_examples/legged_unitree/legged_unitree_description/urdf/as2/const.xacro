@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Unitree As2. Values from unitree_ros/robots/as2_description/urdf/as2.urdf (17.64 kg). The front-left leg
+         values are used for every leg; the hind thigh inertia differs from the front one by less than 2 mm in the CoM.
+         Meshes are the per-leg STL of as2_description (mesh_per_leg), trunk base_link.STL.
+         Trunk collision is a box between the hips (the mesh spans x -0.175 to 0.335, y +-0.114, z -0.063 to 0.135).
+         No colon followed by a space in these comments, xacro copies them into robot_description and the launch
+         file YAML-parses that string. -->
+
+    <xacro:property name="PI" value="3.1415926535897931"/>
+
+    <xacro:property name="mesh_per_leg" value="True"/>
+    <xacro:property name="trunk_mesh" value="base_link.STL"/>
+
+    <!-- Lidar (robot.xacro lidar:=true): Ouster OS1-64, upright, inside the head. lidar_mount_x/z are its OPTICAL
+         CENTER (the rslidar frame) in base, put at the center of the front collision sphere (r 0.043) of the official
+         as2.urdf. Estimate, measure on the real robot.
+         Single source of the mount: ranav_bringup config/fast_lio_os1_as2.yaml (frames.body_in_base = x, 0, z; imu_R
+         and extrinsic_R identity, pitch 0) and config/terrain_os1_as2.yaml (sensorHeight = base height at stand 0.352
+         + z) are derived from these numbers, and so is the self filter box of legged_gazebo
+         config/os1_as2_relay.yaml (robot box in base minus this mount). Change them together. -->
+    <xacro:property name="lidar_model" value="os1"/>
+    <xacro:property name="lidar_mount_x" value="0.283"/>
+    <xacro:property name="lidar_mount_z" value="0.078"/>
+    <xacro:property name="lidar_mount_pitch" value="0"/>
+
+    <!-- simplified collision value -->
+    <xacro:property name="trunk_width" value="0.2"/>
+    <xacro:property name="trunk_length" value="0.45"/>
+    <xacro:property name="trunk_height" value="0.14"/>
+    <xacro:property name="hip_radius" value="0.045"/>
+    <xacro:property name="hip_length" value="0.04"/>
+    <xacro:property name="thigh_shoulder_radius" value="0.04"/>
+    <xacro:property name="thigh_shoulder_length" value="0.1"/>
+    <xacro:property name="thigh_shoulder_y_offset" value="-0.03"/>
+    <xacro:property name="thigh_width" value="0.03"/>
+    <xacro:property name="thigh_height" value="0.045"/>
+    <xacro:property name="thigh_x_offset" value="-0.02"/>
+    <xacro:property name="calf_width" value="0.024"/>
+    <xacro:property name="calf_height" value="0.024"/>
+    <xacro:property name="calf_x_offset" value="0.015"/>
+    <xacro:property name="foot_radius" value="0.028"/>
+
+    <!-- kinematic value -->
+    <xacro:property name="thigh_offset" value="0.1054"/>
+    <xacro:property name="thigh_length" value="0.212"/>
+    <xacro:property name="calf_length" value="0.21344"/>
+
+    <!-- leg offset from trunk center value -->
+    <xacro:property name="leg_offset_x" value="0.2119"/>
+    <xacro:property name="leg_offset_y" value="0.06"/>
+    <xacro:property name="hip_offset" value="0.1054"/>
+
+    <!-- joint limits -->
+    <xacro:property name="damping" value="0.05"/>
+    <xacro:property name="friction" value="0.01"/>
+    <xacro:property name="hip_position_max" value="0.785"/>
+    <xacro:property name="hip_position_min" value="-0.785"/>
+    <xacro:property name="hip_velocity_max" value="24.0"/>
+    <xacro:property name="hip_torque_max" value="60.0"/>
+    <xacro:property name="thigh_position_max" value="3.492"/>
+    <xacro:property name="thigh_position_min" value="-2.0"/>
+    <xacro:property name="thigh_position_max_hind" value="4.19"/>
+    <xacro:property name="thigh_position_min_hind" value="-1.3"/>
+    <xacro:property name="thigh_velocity_max" value="24.0"/>
+    <xacro:property name="thigh_torque_max" value="60.0"/>
+    <xacro:property name="calf_position_max" value="-0.8133"/>
+    <xacro:property name="calf_position_min" value="-2.7677"/>
+    <xacro:property name="calf_velocity_max" value="16.0"/>
+    <xacro:property name="calf_torque_max" value="90.0"/>
+
+    <!-- dynamics inertial value        total 17.64kg -->
+    <!-- trunk -->
+    <xacro:property name="trunk_mass" value="8.8"/>
+    <xacro:property name="trunk_com_x" value="0.045604"/>
+    <xacro:property name="trunk_com_y" value="-0.0009"/>
+    <xacro:property name="trunk_com_z" value="0.020368"/>
+    <xacro:property name="trunk_ixx" value="0.044044"/>
+    <xacro:property name="trunk_ixy" value="0.00001959"/>
+    <xacro:property name="trunk_ixz" value="-0.026181"/>
+    <xacro:property name="trunk_iyy" value="0.13739"/>
+    <xacro:property name="trunk_iyz" value="0.00030824"/>
+    <xacro:property name="trunk_izz" value="0.1462"/>
+
+    <!-- hip (left front) -->
+    <xacro:property name="hip_mass" value="0.695"/>
+    <xacro:property name="hip_com_x" value="-0.0046547"/>
+    <xacro:property name="hip_com_y" value="-0.0088505"/>
+    <xacro:property name="hip_com_z" value="0.000034235"/>
+    <xacro:property name="hip_ixx" value="0.00045574"/>
+    <xacro:property name="hip_ixy" value="0.00003269"/>
+    <xacro:property name="hip_ixz" value="-0.00000017"/>
+    <xacro:property name="hip_iyy" value="0.00057398"/>
+    <xacro:property name="hip_iyz" value="0.00000083"/>
+    <xacro:property name="hip_izz" value="0.0005503"/>
+
+    <!-- thigh (left front) -->
+    <xacro:property name="thigh_mass" value="1.25"/>
+    <xacro:property name="thigh_com_x" value="-0.0060186"/>
+    <xacro:property name="thigh_com_y" value="-0.024079"/>
+    <xacro:property name="thigh_com_z" value="-0.0374"/>
+    <xacro:property name="thigh_ixx" value="0.0060449"/>
+    <xacro:property name="thigh_ixy" value="0.00020856"/>
+    <xacro:property name="thigh_ixz" value="-0.00063523"/>
+    <xacro:property name="thigh_iyy" value="0.0054351"/>
+    <xacro:property name="thigh_iyz" value="0.0010644"/>
+    <xacro:property name="thigh_izz" value="0.0015788"/>
+
+    <!-- calf -->
+    <xacro:property name="calf_mass" value="0.22"/>
+    <xacro:property name="calf_com_x" value="0.0078616"/>
+    <xacro:property name="calf_com_y" value="0.0"/>
+    <xacro:property name="calf_com_z" value="-0.085034"/>
+    <xacro:property name="calf_ixx" value="0.0010957"/>
+    <xacro:property name="calf_ixy" value="0.0"/>
+    <xacro:property name="calf_ixz" value="0.00012446"/>
+    <xacro:property name="calf_iyy" value="0.001123"/>
+    <xacro:property name="calf_iyz" value="0.0"/>
+    <xacro:property name="calf_izz" value="0.00004952"/>
+
+    <!-- foot -->
+    <xacro:property name="foot_mass" value="0.045"/>
+
+</robot>
