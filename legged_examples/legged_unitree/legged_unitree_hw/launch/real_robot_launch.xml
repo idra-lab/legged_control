@@ -1,0 +1,31 @@
+<launch>
+  <!-- Real robot (Unitree legacy SDK over UDP: a1, aliengo, go1), used by setup_ranav.sh start ... -real.
+       legged_unitree_hw_launch.xml with robot_type not taken from $ROBOT_TYPE (unset outside the simulation) and the
+       robot_state_publisher / ros2_control_node of the real hardware plugin. The controller is loaded afterwards
+       (legged_controllers load_optipessicontroller_launch.xml or acados_legged_controller load_controller_launch.xml
+       use_sim_time:=false). -->
+  <arg name="robot_type" default="aliengo" description="Robot type: [a1, aliengo, go1] (the Go2 needs unitree_sdk2, not supported)"/>
+  <arg name="unitree_sdk" default="3_3_1" description="Unitree SDK of the hardware plugin: [3_3_1, 3_8_0]; arm64 has only 3_3_1"/>
+  <arg name="robot_ip" default="192.168.123.10" description="Low-level UDP server of the robot (port 8007), SDK 3.8.0 only"/>
+  <arg name="power_limit" default="10" description="Safety::PowerProtect factor, 1-10 (10-100 % of the power): over it the SDK cuts the motors"/>
+  <arg name="contact_threshold" default="40" description="footForce above which a foot is in contact"/>
+  <arg name="camera" default="true" description="D435i in the URDF"/>
+  <arg name="lidar" default="true" description="RoboSense Airy in the URDF"/>
+  <arg name="nuc" default="false" description="NUC on the front of the trunk"/>
+  <arg name="slam_box" default="false" description="Slam box with the Airy on the back of the trunk"/>
+  <arg name="controllers_yaml" default="$(find-pkg-share legged_controllers)/config/controllers.yaml"
+    description="ros2_control controllers file (acados_legged_controller/config/ros2_controllers.yaml for AcadosLeggedController)"/>
+
+  <include file="$(find-pkg-share legged_unitree_hw)/launch/legged_unitree_hw_launch.xml">
+    <arg name="robot_type" value="$(var robot_type)"/>
+    <arg name="unitree_sdk" value="$(var unitree_sdk)"/>
+    <arg name="robot_ip" value="$(var robot_ip)"/>
+    <arg name="power_limit" value="$(var power_limit)"/>
+    <arg name="contact_threshold" value="$(var contact_threshold)"/>
+    <arg name="camera" value="$(var camera)"/>
+    <arg name="lidar" value="$(var lidar)"/>
+    <arg name="nuc" value="$(var nuc)"/>
+    <arg name="slam_box" value="$(var slam_box)"/>
+    <arg name="controllers_yaml" value="$(var controllers_yaml)"/>
+  </include>
+</launch>

@@ -5,6 +5,8 @@
 
 #include "legged_unitree_hw/UnitreeHW.h"
 
+#include <array>
+
 #ifdef UNITREE_SDK_3_3_1
 #include "unitree_legged_sdk_3_3_1/unitree_joystick.h"
 #elif UNITREE_SDK_3_8_0
@@ -227,9 +229,13 @@ void UnitreeHW::updateContact(const rclcpp::Time & time) {
   }
   lastContactPub_ = time;
 
+  // /contact in the foot order of the controllers (LF, LH, RF, RH: OptiPessiController / LeggedController compare
+  // msg->data[i] with their threshold in that order), not the SDK order of footForce (FR_, FL_, RR_, RL_)
+  static constexpr std::array<int, 4> CONTROLLER_FOOT_ORDER{UNITREE_LEGGED_SDK::FL_, UNITREE_LEGGED_SDK::RL_,
+                                                            UNITREE_LEGGED_SDK::FR_, UNITREE_LEGGED_SDK::RR_};
   std_msgs::msg::Int16MultiArray contactMsg;
-  for (size_t i = 0; i < CONTACT_SENSOR_NAMES.size(); ++i) {
-    contactMsg.data.push_back(lowState_.footForce[i]);
+  for (int leg : CONTROLLER_FOOT_ORDER) {
+    contactMsg.data.push_back(lowState_.footForce[leg]);
   }
   contactPublisher_->publish(contactMsg);
 }
