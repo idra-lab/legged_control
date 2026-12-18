@@ -4,7 +4,7 @@
        robot_state_publisher / ros2_control_node of the real hardware plugin. The controller is loaded afterwards
        (legged_controllers load_optipessicontroller_launch.xml or acados_legged_controller load_controller_launch.xml
        use_sim_time:=false). -->
-  <arg name="robot_type" default="aliengo" description="Robot type: [a1, aliengo, go1] (the Go2 needs unitree_sdk2, not supported)"/>
+  <arg name="robot_type" default="aliengo" description="Robot type: [a1, aliengo, go1]"/>
   <arg name="unitree_sdk" default="3_3_1" description="Unitree SDK of the hardware plugin: [3_3_1, 3_8_0]; arm64 has only 3_3_1"/>
   <arg name="robot_ip" default="192.168.123.10" description="Low-level UDP server of the robot (port 8007), SDK 3.8.0 only"/>
   <arg name="power_limit" default="10" description="Safety::PowerProtect factor, 1-10 (10-100 % of the power): over it the SDK cuts the motors"/>

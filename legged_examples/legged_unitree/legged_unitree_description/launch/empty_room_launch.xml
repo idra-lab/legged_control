@@ -3,10 +3,10 @@
     name="GZ_SIM_RESOURCE_PATH"
     value="$(find-pkg-share legged_gazebo)/models"/>
 
-  <arg name="robot_type" default="aliengo" description="Robot type: [a1, aliengo, as2, go1, laikago]"/>
+  <arg name="robot_type" default="aliengo" description="Robot type: [a1, aliengo, go1, laikago]"/>
   <arg name="use_sim_time" default="true"/>
   <arg name="camera" default="true" description="Mount the Intel RealSense D435i and bridge its rgb/depth images"/>
-  <arg name="lidar" default="true" description="Mount the RoboSense Airy (as2: the Ouster OS1-64) and publish its point cloud/IMU on the rslidar_sdk topics"/>
+  <arg name="lidar" default="true" description="Mount the RoboSense Airy and publish its point cloud/IMU on the rslidar_sdk topics"/>
   <arg name="nuc" default="false" description="Mount the NUC on the front of the trunk (legged_unitree_description urdf/common/nuc.xacro)"/>
   <arg name="slam_box" default="false" description="Mount the slam box on the back of the trunk, with the Airy in it (urdf/common/slam_box.xacro)"/>
   <arg name="server" default="true" description="If true, run Gazebo headless (server only). If false, include GUI."/>
@@ -50,13 +50,7 @@
     <param name="config_file" value="$(find-pkg-share legged_gazebo)/config/airy_bridge.yaml"/>
     <param name="use_sim_time" value="$(var use_sim_time)"/>
   </node>
-  <node if="$(eval &quot;'$(var lidar)' == 'true' and '$(var robot_type)' != 'as2'&quot;)" pkg="legged_gazebo" exec="airy_points_relay" name="airy_points_relay" output="screen">
-    <param name="use_sim_time" value="$(var use_sim_time)"/>
-  </node>
-  <!-- robot_type:=as2 mounts the Ouster OS1-64 (as2/const.xacro) on the same topics: no Airy frame gap, self filter
-       of its hind legs (legged_gazebo config/os1_as2_relay.yaml) -->
-  <node if="$(eval &quot;'$(var lidar)' == 'true' and '$(var robot_type)' == 'as2'&quot;)" pkg="legged_gazebo" exec="airy_points_relay" name="airy_points_relay" output="screen">
-    <param from="$(find-pkg-share legged_gazebo)/config/os1_as2_relay.yaml"/>
+  <node if="$(var lidar)" pkg="legged_gazebo" exec="airy_points_relay" name="airy_points_relay" output="screen">
     <param name="use_sim_time" value="$(var use_sim_time)"/>
   </node>
 </launch>

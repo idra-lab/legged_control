@@ -2,7 +2,6 @@
 # gz topics are fixed by the sensors: a gpu_lidar with <topic>rslidar/scan</topic> publishes its cloud on
 # rslidar/scan/points. The cloud goes to airy_points_relay, which republishes it as rslidar_sdk does on
 # /rslidar_points; the IMU goes straight to the rslidar_sdk topic.
-# The Ouster OS1-64 of the As2 (urdf/common/ouster_os1.xacro) publishes on the same gz topics: this file serves it too.
 - ros_topic_name: "/rslidar/points_optical"
   gz_topic_name: "/rslidar/scan/points"
   ros_type_name: "sensor_msgs/msg/PointCloud2"

@@ -1,9 +1,8 @@
 // Republishes the simulated RoboSense Airy cloud as rslidar_sdk does (legged_unitree_description/urdf/common/robosense_airy.xacro):
 // /rslidar/points_optical (Gazebo gpu_lidar, frame rslidar_optical, +-inf for no return) ->
 // /rslidar_points (XYZIRT, frame rslidar, NaN for no return, the Airy frame gap every 10th frame).
-// Any row/column count goes through as it is (organized cloud, ring from gz). The Ouster OS1-64 of the As2
-// (urdf/common/ouster_os1.xacro, 1024 x 64) uses the same topics, with gap_deg 0 (no Airy frame gap) and a self
-// filter box (self_box_min/max) for its hind legs: config/os1_as2_relay.yaml.
+// Any row/column count goes through as it is (organized cloud, ring from gz). Optional self filter box
+// (self_box_min/max) for the robot's own body.
 #include <chrono>
 #include <memory>
 #include <optional>

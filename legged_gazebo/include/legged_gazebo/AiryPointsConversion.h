@@ -24,8 +24,7 @@ struct AiryGap {
 // wedge become NaN; every point's timestamp is the header stamp in seconds (the Gazebo scan is instantaneous).
 // A missing intensity or ring field is written as 0. Returns false, leaving out unspecified, when the input has no
 // FLOAT32 x y z fields or its data is shorter than its height, width and steps say.
-// self_box (in frame_id): points that land inside it become NaN too, the robot's own body seen by the lidar (the hind
-// legs of the As2 seen by its OS1). The default, empty box, removes nothing.
+// self_box (in frame_id): points that land inside it become NaN too, the robot's own body seen by the lidar. The default, empty box, removes nothing.
 bool toRslidarCloud(const sensor_msgs::msg::PointCloud2& in, const Eigen::Isometry3f& transform, const AiryGap& gap,
                     const std::string& frame_id, sensor_msgs::msg::PointCloud2& out,
                     const Eigen::AlignedBox3f& self_box = Eigen::AlignedBox3f());
